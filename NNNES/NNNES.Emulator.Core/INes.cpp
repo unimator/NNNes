@@ -11,7 +11,6 @@ INes::INes(const uint8_t* bytes, const uint32_t length) : AddressableDevice(0x40
 
 	if ((bytes[7] & 0x0C) == 0x08)
 	{
-		throw "iNes 2.0 not supported";
 		is_nes20_ = true;
 		LoadNes20Format(bytes, length);
 	}
@@ -100,6 +99,11 @@ void INes::LoadNesFormat(const uint8_t* bytes, const uint32_t length)
 
 void INes::LoadNes20Format(const uint8_t* bytes, const uint32_t length)
 {
+	prg_rom_size_ = bytes[4];
+	chr_rom_size_ = bytes[5];
+
+	flags6_ = bytes[6];
+	flags7_ = bytes[7];
 }
 
 void INes::Write(uint16_t address, uint8_t data)

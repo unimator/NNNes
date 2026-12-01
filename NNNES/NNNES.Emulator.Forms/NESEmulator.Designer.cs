@@ -202,6 +202,8 @@ namespace NNNES.Emulator.Forms
             Name = "NesEmulator";
             Padding = new Padding(16);
             Text = "NES Emulator";
+            KeyDown += NesEmulator_KeyDown;
+            KeyUp += NesEmulator_KeyUp;
             tableLayoutPanel1.ResumeLayout(false);
             panel1.ResumeLayout(false);
             tableLayoutPanel3.ResumeLayout(false);

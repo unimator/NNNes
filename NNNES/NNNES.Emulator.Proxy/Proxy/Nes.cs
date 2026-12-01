@@ -35,6 +35,9 @@ namespace NNNES.Emulator.Proxy
         [DllImport("NNNES.Emulator.Core.dll", EntryPoint = "SetCartridge")]
         private static extern void SetCartridge(IntPtr nesInstance, IntPtr nesCartridge);
 
+        [DllImport("NNNES.Emulator.Core.dll", EntryPoint = "SetControllerState")]
+        private static extern void SetControllerState(IntPtr nesInstance, byte controllerIndex, byte state);
+
         [DllImport("NNNES.Emulator.Core.dll", EntryPoint = "DisassembleByCount")]
         private static extern IntPtr DisassembleByCount(IntPtr nesInstance, ushort addressStart, uint count,
             out uint instructionsLength);
@@ -109,6 +112,11 @@ namespace NNNES.Emulator.Proxy
             var data = new byte[size];
             Marshal.Copy(new IntPtr((IntPtr.Size == 4 ? ramAddress.ToInt32() : ramAddress.ToInt64()) + addressStart), data, 0, (int)size);
             return data;
+        }
+
+        public void SetControllerState(byte controllerIndex, byte state)
+        {
+            SetControllerState(_instance, controllerIndex, state);
         }
 
         public IntPtr GetFramePtr()

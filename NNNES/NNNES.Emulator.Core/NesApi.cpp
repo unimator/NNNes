@@ -56,4 +56,9 @@ extern "C" {
 		const auto ram = nes->GetRam();
 		return ram;
 	}
+
+	__declspec(dllexport) void SetControllerState(const NesHandle nes, uint8_t controller_index, uint8_t state)
+	{
+		nes->SetControllerState(controller_index, state);
+	}
 }

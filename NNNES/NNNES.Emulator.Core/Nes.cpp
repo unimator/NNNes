@@ -3,6 +3,7 @@
 #include "Cpu.h"
 #include "Ram.h"
 #include "Bus.h"
+#include "Controllers.h"
 
 Nes::Nes()
 {
@@ -10,12 +11,14 @@ Nes::Nes()
 	ram_ = new Ram();
 	ppu_ = new Ppu(&frame_);
 	apu_ = new Apu();
+	controllers_ = new Controllers();
 	bus_ = new Bus();
 
 	bus_->AddDevice(cpu_);
 	bus_->AddDevice(ram_);
 	bus_->AddDevice(ppu_);
 	bus_->AddDevice(apu_);
+	bus_->AddDevice(controllers_);
 
 }
 
@@ -58,6 +61,14 @@ void Nes::NextInstruction()
 uint8_t* Nes::GetRam() const
 {
 	return ram_->GetMemory();
+}
+
+void Nes::SetControllerState(uint8_t controller_index, uint8_t state)
+{
+	if (controller_index < 2)
+	{
+		controllers_->SetButtonState(controller_index, state);
+	}
 }
 
 void Nes::SetINesHandle(INes* i_nes)

@@ -8,6 +8,8 @@ namespace NNNES.Emulator.Forms
     {
         private NesCartridge _nesCartridge;
 
+        private readonly byte[] _controllerState = new byte[2];
+
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public NesCartridge Cartridge
@@ -37,6 +39,7 @@ namespace NNNES.Emulator.Forms
             executionControl.Nes = _nes;
             executionControl.EmulatorForm = this;
             cpuControl.Enabled = false;
+            KeyPreview = true;
         }
 
         public void Run()
@@ -133,6 +136,10 @@ namespace NNNES.Emulator.Forms
 
                 lock (_nes)
                 {
+                    lock (_controllerState)
+                    {
+                        _nes.SetControllerState(0, _controllerState[0]);
+                    }
                     _nes.Clock();
                     if (_nes.IsFrameReady())
                     {
@@ -219,5 +226,42 @@ namespace NNNES.Emulator.Forms
             {
             }
         }
+
+        private void NesEmulator_KeyDown(object sender, KeyEventArgs e)
+        {
+            var button = GetControllerButton(e.KeyCode);
+            if (button == 0)
+                return;
+
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            lock (_controllerState)
+                _controllerState[0] |= button;
+        }
+
+        private void NesEmulator_KeyUp(object sender, KeyEventArgs e)
+        {
+            var button = GetControllerButton(e.KeyCode);
+            if (button == 0)
+                return;
+
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            lock (_controllerState)
+                _controllerState[0] &= (byte)~button;
+        }
+
+        private static byte GetControllerButton(Keys key) => key switch
+        {
+            Keys.Z => 0x01,
+            Keys.X => 0x02,
+            Keys.A => 0x04,
+            Keys.S => 0x08,
+            Keys.Up => 0x10,
+            Keys.Down => 0x20,
+            Keys.Left => 0x40,
+            Keys.Right => 0x80,
+            _ => 0x00
+        };
     }
 }

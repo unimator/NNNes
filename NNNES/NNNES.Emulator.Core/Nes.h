@@ -10,6 +10,7 @@ class Ppu;
 class Bus;
 class Apu;
 class Ram;
+class Controllers;
 
 class Nes
 {
@@ -19,6 +20,7 @@ private:
 	Apu* apu_;
 	Ram* ram_;
 	Bus* bus_;
+	Controllers* controllers_;
 	INes* i_nes_ = nullptr;
 
 	uint64_t counter_ = 0x0;
@@ -39,6 +41,8 @@ public:
 	void Clock();
 	void NextInstruction();
 	void Reset();
+
+	void SetControllerState(uint8_t controller_index, uint8_t state);
 
 public:
 	std::vector<InstructionInfo> Disassemble(const uint16_t start_address, const uint16_t end_address);

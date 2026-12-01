@@ -52,7 +52,8 @@
             txtRomTitle.Name = "txtRomTitle";
             txtRomTitle.ReadOnly = true;
             txtRomTitle.Size = new Size(184, 15);
-            txtRomTitle.TabIndex = 8;
+            txtRomTitle.TabIndex = 0;
+            txtRomTitle.TabStop = false;
             // 
             // btnReset
             // 
@@ -64,7 +65,7 @@
             btnReset.Margin = new Padding(4, 3, 4, 3);
             btnReset.Name = "btnReset";
             btnReset.Size = new Size(41, 40);
-            btnReset.TabIndex = 2;
+            btnReset.TabIndex = 3;
             btnReset.Text = "R";
             btnReset.TextAlign = ContentAlignment.MiddleRight;
             btnReset.UseVisualStyleBackColor = true;
@@ -80,7 +81,7 @@
             btnSingleStep.Margin = new Padding(4, 3, 4, 3);
             btnSingleStep.Name = "btnSingleStep";
             btnSingleStep.Size = new Size(41, 40);
-            btnSingleStep.TabIndex = 3;
+            btnSingleStep.TabIndex = 2;
             btnSingleStep.Text = "⤓";
             btnSingleStep.TextAlign = ContentAlignment.MiddleRight;
             btnSingleStep.UseVisualStyleBackColor = true;
@@ -96,7 +97,7 @@
             btnPause.Margin = new Padding(4, 3, 4, 3);
             btnPause.Name = "btnPause";
             btnPause.Size = new Size(41, 40);
-            btnPause.TabIndex = 4;
+            btnPause.TabIndex = 1;
             btnPause.Text = "║║";
             btnPause.UseVisualStyleBackColor = false;
             btnPause.Click += btnPause_Click;
@@ -111,7 +112,7 @@
             btnRun.Margin = new Padding(4, 3, 4, 3);
             btnRun.Name = "btnRun";
             btnRun.Size = new Size(41, 40);
-            btnRun.TabIndex = 5;
+            btnRun.TabIndex = 0;
             btnRun.Text = "▶";
             btnRun.UseVisualStyleBackColor = false;
             btnRun.Click += btnRun_Click;
@@ -126,7 +127,7 @@
             btnLoadRom.Margin = new Padding(4, 3, 4, 3);
             btnLoadRom.Name = "btnLoadRom";
             btnLoadRom.Size = new Size(107, 40);
-            btnLoadRom.TabIndex = 6;
+            btnLoadRom.TabIndex = 5;
             btnLoadRom.Text = "LOAD ROM";
             btnLoadRom.UseVisualStyleBackColor = false;
             btnLoadRom.Click += btnLoadRom_Click;
@@ -141,7 +142,7 @@
             btnExit.Margin = new Padding(4, 3, 4, 3);
             btnExit.Name = "btnExit";
             btnExit.Size = new Size(69, 40);
-            btnExit.TabIndex = 7;
+            btnExit.TabIndex = 6;
             btnExit.Text = "QUIT";
             btnExit.UseVisualStyleBackColor = false;
             btnExit.Click += btnExit_Click;
@@ -156,7 +157,7 @@
             btnZPMemory.Margin = new Padding(4, 3, 4, 3);
             btnZPMemory.Name = "btnZPMemory";
             btnZPMemory.Size = new Size(96, 40);
-            btnZPMemory.TabIndex = 9;
+            btnZPMemory.TabIndex = 7;
             btnZPMemory.Text = "Zero Page";
             btnZPMemory.UseVisualStyleBackColor = true;
             btnZPMemory.Click += btnZPMemory_Click;
@@ -171,7 +172,7 @@
             btnNextFrame.Margin = new Padding(4, 3, 4, 3);
             btnNextFrame.Name = "btnNextFrame";
             btnNextFrame.Size = new Size(41, 40);
-            btnNextFrame.TabIndex = 10;
+            btnNextFrame.TabIndex = 4;
             btnNextFrame.Text = "F";
             btnNextFrame.TextAlign = ContentAlignment.MiddleRight;
             btnNextFrame.UseVisualStyleBackColor = true;

@@ -16,6 +16,7 @@ void Ppu::Reset()
 {
 	ctrl_.value = 0x00;
 	mask_.value = 0x00;
+	status_.value = 0x00;
 	scroll_ = 0x0000;
 	
 	fine_x_ = 0x00;
@@ -248,7 +249,7 @@ void Ppu::Clock()
 	cycle_count_++;
 	frame_->frame_ready = false;
 
-	if(cycle_count_ == 341)
+	if(cycle_count_ >= 341)
 	{
 		cycle_count_ = 0;
 		scanline_count_++;

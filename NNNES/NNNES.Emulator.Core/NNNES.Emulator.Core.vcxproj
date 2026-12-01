@@ -118,7 +118,7 @@
       <Optimization>Disabled</Optimization>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;NNNESEMULATORCORE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;NNNESEMULATORCORE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -158,6 +158,7 @@
     <ClInclude Include="AddressableDevice.h" />
     <ClInclude Include="Apu.h" />
     <ClInclude Include="Bus.h" />
+    <ClInclude Include="Controllers.h" />
     <ClInclude Include="Cpu.h" />
     <ClInclude Include="CpuRegisters.h" />
     <ClInclude Include="Device.h" />
@@ -181,6 +182,7 @@
     <ClCompile Include="Apu.cpp" />
     <ClCompile Include="Bus.cpp" />
     <ClCompile Include="CartridgeApi.cpp" />
+    <ClCompile Include="Controllers.cpp" />
     <ClCompile Include="Cpu.cpp" />
     <ClCompile Include="CpuAddressing.cpp" />
     <ClCompile Include="CpuInstructions.cpp" />

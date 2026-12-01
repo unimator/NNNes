@@ -347,6 +347,12 @@ namespace NNNES.Emulator.Forms
         private int[] BuildPixelBuffer(byte[] chrRom, int bankStart, ChrRom section)
         {
             var palettes = Nes?.GetPalletes();
+            
+            if(palettes == null)
+            {
+                return [];
+            }
+
             var screenColors = ScreenApi.GetScreenPalette();
 
             var pixels = new int[16 * 16 * 8 * 8];
