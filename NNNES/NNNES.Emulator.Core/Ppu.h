@@ -8,7 +8,7 @@ class Ppu : public AddressableDevice
 {
 private:
 
-	uint8_t oam_address_, oam_data_, scroll_, data_, oam_dma_;
+	uint8_t oam_data_, scroll_, data_, oam_dma_;
 
 	union LoopyRegister
 	{
@@ -90,6 +90,23 @@ private:
 		bg_shifter_attribute_lo_ = 0x0000, 
 		bg_shifter_attribute_hi_ = 0x0000;
 
+	struct ObjectAttribute
+	{
+		uint8_t y;
+		uint8_t tile_index;
+		uint8_t attributes;
+		uint8_t x;
+	} oam_[64];
+
+	uint8_t oam_address_ = 0x00;
+
+	ObjectAttribute sprite_scanline_[8];
+	uint8_t sprite_count_;
+	uint8_t sprite_shifter_pattern_lo_[8], sprite_shifter_pattern_hi_[8];
+
+	bool sprite_zero_hit_possible_ = false;
+	bool sprite_zero_being_rendered_ = false;
+
 public:
 	Ppu(Frame* frame_);
 	virtual ~Ppu();
@@ -109,4 +126,6 @@ public:
 	uint8_t PpuRead(uint16_t address);
 
 	auto Palletes() const -> const uint8_t* { return palletes; }
+
+	auto Oam() const -> const ObjectAttribute* { return oam_; }
 };

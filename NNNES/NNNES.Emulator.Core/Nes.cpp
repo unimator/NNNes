@@ -4,6 +4,7 @@
 #include "Ram.h"
 #include "Bus.h"
 #include "Controllers.h"
+#include "Dma.h"
 
 Nes::Nes()
 {
@@ -12,6 +13,7 @@ Nes::Nes()
 	ppu_ = new Ppu(&frame_);
 	apu_ = new Apu();
 	controllers_ = new Controllers();
+	dma_ = new Dma();
 	bus_ = new Bus();
 
 	bus_->AddDevice(cpu_);
@@ -19,7 +21,7 @@ Nes::Nes()
 	bus_->AddDevice(ppu_);
 	bus_->AddDevice(apu_);
 	bus_->AddDevice(controllers_);
-
+	bus_->AddDevice(dma_);
 }
 
 Nes::~Nes()
@@ -36,7 +38,38 @@ void Nes::Clock()
 
 	if(counter_ % 3 == 0)
 	{
-		cpu_->Clock();
+		if (dma_->DmaTransfer())
+		{
+			if (dma_->DmaDummy())
+			{
+				if (counter_ % 2 == 1)
+				{
+					dma_->DmaDummy(false);
+				}
+			}
+			else
+			{
+				if (counter_ % 2 == 0)
+				{
+					dma_data_ = bus_->Read((uint16_t)(dma_->DmaPage() << 8) | dma_->DmaAddress());
+				}
+				else 
+				{
+					((uint8_t*)ppu_->Oam())[dma_->DmaAddress()] = dma_data_;
+					dma_->DmaAddress(dma_->DmaAddress() + 1);
+
+					if (dma_->DmaAddress() == 0x00)
+					{
+						dma_->DmaTransfer(false);
+						dma_->DmaDummy(true);
+					}
+				}
+			}
+		}
+		else 
+		{
+			cpu_->Clock();
+		}
 	}
 	
 	if (ppu_->NonMaskableInterrupt())

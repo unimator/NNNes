@@ -122,6 +122,22 @@ void Ppu::Clock()
 			bg_shifter_attribute_lo_ <<= 1;
 			bg_shifter_attribute_hi_ <<= 1;
 		}
+
+		if (mask_.showSprites && cycle_count_ >= 1 && cycle_count_ < 258)
+		{
+			for (int i = 0; i < sprite_count_; i++)
+			{
+				if (sprite_scanline_[i].x > 0)
+				{
+					sprite_scanline_[i].x--;
+				}
+				else
+				{
+					sprite_shifter_pattern_lo_[i] <<= 1;
+					sprite_shifter_pattern_hi_[i] <<= 1;
+				}
+			}
+		}
 	};
 
 	if (scanline_count_ >= -1 && scanline_count_ < 240)
@@ -134,6 +150,14 @@ void Ppu::Clock()
 		if (scanline_count_ == -1 && cycle_count_ == 1)
 		{
 			status_.verticalBlank = 0;
+			status_.spriteZeroHit = 0;
+			status_.spriteOverflow = 0;
+
+			for (int i = 0; i < 8; ++i)
+			{
+				sprite_shifter_pattern_lo_[i] = 0;
+				sprite_shifter_pattern_hi_[i] = 0;
+			}
 		}
 
 		if ((cycle_count_ >= 2 && cycle_count_ < 256) || (cycle_count_ >= 321 && cycle_count_ < 338))
@@ -198,6 +222,121 @@ void Ppu::Clock()
 			bg_next_tile_ = PpuRead(0x2000 | vram_address_.value & 0x0FFF);
 		}
 
+		if (cycle_count_ == 257 && scanline_count_ >= 0)
+		{
+			std::memset(sprite_scanline_, 0xFF, 8 * sizeof(ObjectAttribute));
+			sprite_count_ = 0;
+
+			for (uint8_t i = 0; i < 8; ++i)
+			{
+				sprite_shifter_pattern_lo_[i] = 0;
+				sprite_shifter_pattern_hi_[i] = 0;
+			}
+
+			uint8_t nOAMentry = 0;
+			sprite_zero_hit_possible_ = false;
+			while (nOAMentry < 64 && sprite_count_ < 9)
+			{
+				int16_t diff = (int16_t)scanline_count_ - (int16_t)oam_[nOAMentry].y;
+				if (diff >= 0 && diff < (ctrl_.spriteSize ? 16 : 8))
+				{
+					if (sprite_count_ < 8)
+					{
+						if (nOAMentry == 0)
+						{
+							sprite_zero_hit_possible_ = true;
+						}
+
+						memcpy(&sprite_scanline_[sprite_count_], &oam_[nOAMentry], sizeof(ObjectAttribute));
+						sprite_count_++;
+					}
+				}
+
+				nOAMentry++;
+			}
+			status_.spriteOverflow = (sprite_count_ > 8);
+		}
+
+		if (cycle_count_ == 340)
+		{
+			for (uint8_t i = 0; i < sprite_count_; i++)
+			{
+				uint8_t sprite_pattern_bits_lo, sprite_pattern_bits_hi;
+				uint16_t sprite_pattern_addr_lo, sprite_pattern_addr_hi;
+				
+				if (!ctrl_.spriteSize)
+				{
+					if (!(sprite_scanline_[i].attributes & 0x80))
+					{
+						sprite_pattern_addr_lo = (ctrl_.spriteSelectMode << 12)
+							| (sprite_scanline_[i].tile_index << 4)
+							| (scanline_count_ - sprite_scanline_[i].y);
+					}
+					else
+					{
+						sprite_pattern_addr_lo = (ctrl_.spriteSelectMode << 12)
+							| (sprite_scanline_[i].tile_index << 4)
+							| (7 - (scanline_count_ - sprite_scanline_[i].y));
+					}
+				}
+				else
+				{
+					if (!(sprite_scanline_[i].attributes & 0x80))
+					{
+						if (scanline_count_ - sprite_scanline_[i].y < 8)
+						{
+							sprite_pattern_addr_lo = ((sprite_scanline_[i].tile_index & 0x01) << 12)
+								| ((sprite_scanline_[i].tile_index & 0xFE) << 4)
+								| ((scanline_count_ - sprite_scanline_[i].y) & 0x07);
+						}
+						else
+						{
+							sprite_pattern_addr_lo = ((sprite_scanline_[i].tile_index & 0x01) << 12)
+								| (((sprite_scanline_[i].tile_index & 0xFE) + 1) << 4)
+								| ((scanline_count_ - sprite_scanline_[i].y) & 0x07);
+						}
+					}
+					else
+					{
+						if (scanline_count_ - sprite_scanline_[i].y < 8)
+						{
+							sprite_pattern_addr_lo = ((sprite_scanline_[i].tile_index & 0x01) << 12)
+								| (((sprite_scanline_[i].tile_index & 0xFE) + 1) << 4)
+								| (7 - (scanline_count_ - sprite_scanline_[i].y) & 0x07);
+						}
+						else
+						{
+							sprite_pattern_addr_lo = ((sprite_scanline_[i].tile_index & 0x01) << 12)
+								| ((sprite_scanline_[i].tile_index & 0xFE) << 4)
+								| (7 - (scanline_count_ - sprite_scanline_[i].y) & 0x07);
+						}
+					}
+				}
+
+				sprite_pattern_addr_hi = sprite_pattern_addr_lo + 8;
+
+				sprite_pattern_bits_lo = PpuRead(sprite_pattern_addr_lo);
+				sprite_pattern_bits_hi = PpuRead(sprite_pattern_addr_hi);
+
+				if (sprite_scanline_[i].attributes & 0x40)
+				{
+					auto flipbyte = [](uint8_t b) -> uint8_t
+					{
+						b = (b & 0xF0) >> 4 | (b & 0x0F) << 4;
+						b = (b & 0xCC) >> 2 | (b & 0x33) << 2;
+						b = (b & 0xAA) >> 1 | (b & 0x55) << 1;
+						return b;
+					};
+
+					sprite_pattern_bits_lo = flipbyte(sprite_pattern_bits_lo);
+					sprite_pattern_bits_hi = flipbyte(sprite_pattern_bits_hi);
+				}
+
+				sprite_shifter_pattern_lo_[i] = sprite_pattern_bits_lo;
+				sprite_shifter_pattern_hi_[i] = sprite_pattern_bits_hi;
+			}
+		}
+
 		if (scanline_count_ == -1 && cycle_count_ >= 280 && cycle_count_ < 305)
 		{
 			apply_y();
@@ -219,8 +358,8 @@ void Ppu::Clock()
 	}
 
 
-	uint8_t pixel = 0x00;
-	uint8_t palette = 0x00;
+	uint8_t bg_pixel = 0x00;
+	uint8_t bg_palette = 0x00;
 
 	if (mask_.showBackground)
 	{
@@ -228,11 +367,96 @@ void Ppu::Clock()
 
 		uint8_t p0_pixel = (bg_shifter_pattern_lo_ & bit_mux) > 0;
 		uint8_t p1_pixel = (bg_shifter_pattern_hi_ & bit_mux) > 0;
-		pixel = (p1_pixel << 1) | p0_pixel;
+		bg_pixel = (p1_pixel << 1) | p0_pixel;
 
 		uint8_t bg_pal0 = (bg_shifter_attribute_lo_ & bit_mux) > 0;
 		uint8_t bg_pal1 = (bg_shifter_attribute_hi_ & bit_mux) > 0;
-		palette = (bg_pal1 << 1) | bg_pal0;
+		bg_palette = (bg_pal1 << 1) | bg_pal0;
+	}
+
+	uint8_t fg_pixel = 0x00;
+	uint8_t fg_palette = 0x00;
+	uint8_t fg_priority = 0x00;
+
+	if (mask_.showSprites)
+	{
+		sprite_zero_being_rendered_ = false;
+
+		for (uint8_t i = 0; i < sprite_count_; i++)
+		{
+			if (sprite_scanline_[i].x == 0)
+			{
+				uint8_t fg_pixel_lo = (sprite_shifter_pattern_lo_[i] & 0x80) > 0;
+				uint8_t fg_pixel_hi = (sprite_shifter_pattern_hi_[i] & 0x80) > 0;
+				fg_pixel = (fg_pixel_hi << 1) | fg_pixel_lo;
+				
+				fg_palette = (sprite_scanline_[i].attributes & 0x03) + 0x04;
+				fg_priority = (sprite_scanline_[i].attributes & 0x20) == 0;
+				
+				if (fg_pixel != 0)
+				{
+					if (i == 0)
+					{
+						sprite_zero_being_rendered_ = true;
+					}
+					break;
+				}
+			}
+		}
+	}
+
+	uint8_t pixel = 0x00;
+	uint8_t palette = 0x00;
+
+	if (bg_pixel == 0 && fg_pixel == 0)
+	{
+		pixel = 0x00;
+		palette = 0x00;
+
+	}
+	else if (bg_pixel == 0 && fg_pixel > 0)
+	{
+		pixel = fg_pixel;
+		palette = fg_palette;
+	}
+	else if (bg_pixel > 0 && fg_pixel == 0)
+	{
+		pixel = bg_pixel;
+		palette = bg_palette;
+	}
+	else if (bg_pixel > 0 && fg_pixel > 0)
+	{
+		if (fg_priority)
+		{
+			pixel = fg_pixel;
+			palette = fg_palette;
+		}
+		else
+		{
+			pixel = bg_pixel;
+			palette = bg_palette;
+		}
+
+		if (sprite_zero_hit_possible_ && sprite_zero_being_rendered_)
+		{
+			if (mask_.showBackground && mask_.showSprites)
+			{
+				if (~(mask_.backgroundLeft | mask_.spriteLeft))
+				{
+					if (cycle_count_ >= 9 && cycle_count_ < 258)
+					{
+						status_.spriteZeroHit = 1;
+					}
+				}
+				else
+				{
+					if (cycle_count_ >= 1 && cycle_count_ < 258)
+					{
+						status_.spriteZeroHit = 1;
+					}
+				}
+			}
+		}
 	}
 
 	auto color = PpuRead(0x3F00 + (palette << 2) + pixel) & 0x3F;
@@ -278,8 +502,10 @@ void Ppu::Write(uint16_t address, uint8_t data)
 	case 2:
 		break;
 	case 3:
+		oam_address_ = data;
 		break;
 	case 4:
+		((uint8_t*)oam_)[oam_address_] = data;
 		break;
 	case 5:
 		if (address_latch_ == 0)
@@ -336,6 +562,7 @@ uint8_t Ppu::Read(uint16_t address)
 	case 3:
 		break;
 	case 4:
+		data = ((uint8_t*)oam_)[oam_address_];
 		break;
 	case 5:
 		break;

@@ -16,6 +16,7 @@ private:
 
 	std::vector<Device*> devices_;
 
+
 public:
 
 	Bus();

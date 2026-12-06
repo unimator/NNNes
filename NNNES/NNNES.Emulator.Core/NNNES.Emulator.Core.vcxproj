@@ -162,6 +162,7 @@
     <ClInclude Include="Cpu.h" />
     <ClInclude Include="CpuRegisters.h" />
     <ClInclude Include="Device.h" />
+    <ClInclude Include="Dma.h" />
     <ClInclude Include="Frame.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="INes.h" />
@@ -188,6 +189,7 @@
     <ClCompile Include="CpuInstructions.cpp" />
     <ClCompile Include="Device.cpp" />
     <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="Dma.cpp" />
     <ClCompile Include="INes.cpp" />
     <ClCompile Include="InstructionInfo.cpp" />
     <ClCompile Include="Mapper.cpp" />
