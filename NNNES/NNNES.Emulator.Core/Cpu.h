@@ -84,7 +84,7 @@ public:
 	void Clock();
 	void NextInstruction();
 
-	void Reset();
+	void Reset() override;
 	void Interrupt(uint16_t address);
 	void InterruptRequest();
 	void NonMaskableInterruptRequest();

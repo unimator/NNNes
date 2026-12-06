@@ -111,7 +111,7 @@ public:
 	Ppu(Frame* frame_);
 	virtual ~Ppu();
 
-	void Reset();
+	void Reset() override;
 	void Clock();
 	
 	void SetBus(Bus* bus)

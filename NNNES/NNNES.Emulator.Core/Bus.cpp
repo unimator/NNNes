@@ -33,6 +33,14 @@ uint8_t Bus::Read(uint16_t address) const
 	return device->Read(address);
 }
 
+void Bus::Reset()
+{
+	for (auto device : devices_)
+	{
+		device->Reset();
+	}
+}
+
 void Bus::AddDevice(Device* device)
 {
 	devices_.push_back(device);

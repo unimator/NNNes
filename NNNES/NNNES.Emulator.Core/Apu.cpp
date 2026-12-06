@@ -1,7 +1,7 @@
 #include "pch.h";
 #include "Apu.h"
 
-Apu::Apu() : AddressableDevice(0x4000, 0x16)
+Apu::Apu() : AddressableDevice(0x4000, 0x14)
 {
 }
 

@@ -19,3 +19,11 @@ uint8_t Dma::Read(uint16_t address)
 	// Implementation for reading from DMA
 	return 0;
 }
+
+void Dma::Reset()
+{
+	dma_page_ = 0x00;
+	dma_address_ = 0x00;
+	dma_transfer_ = false;
+	dma_dummy_ = true;
+}

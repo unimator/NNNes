@@ -20,5 +20,7 @@ public:
 	auto ClearNonMaskableInterrupt() -> auto { non_maskable_interrupt_ = false; }
 	auto NonMaskableInterrupt() -> auto { return non_maskable_interrupt_; }
 
+	virtual void Reset() {};
+
 	void SetBus(Bus* bus);
 };

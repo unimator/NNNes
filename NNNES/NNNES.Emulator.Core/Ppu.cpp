@@ -439,7 +439,7 @@ void Ppu::Clock()
 
 		if (sprite_zero_hit_possible_ && sprite_zero_being_rendered_)
 		{
-			if (mask_.showBackground && mask_.showSprites)
+			if (mask_.showBackground & mask_.showSprites)
 			{
 				if (~(mask_.backgroundLeft | mask_.spriteLeft))
 				{

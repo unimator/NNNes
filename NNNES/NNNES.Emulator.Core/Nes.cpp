@@ -5,6 +5,7 @@
 #include "Bus.h"
 #include "Controllers.h"
 #include "Dma.h"
+#include "Dummy.h"
 
 Nes::Nes()
 {
@@ -14,6 +15,7 @@ Nes::Nes()
 	apu_ = new Apu();
 	controllers_ = new Controllers();
 	dma_ = new Dma();
+	dummy_ = new Dummy();
 	bus_ = new Bus();
 
 	bus_->AddDevice(cpu_);
@@ -22,6 +24,7 @@ Nes::Nes()
 	bus_->AddDevice(apu_);
 	bus_->AddDevice(controllers_);
 	bus_->AddDevice(dma_);
+	bus_->AddDevice(dummy_);
 }
 
 Nes::~Nes()
@@ -118,8 +121,7 @@ void Nes::SetINesHandle(INes* i_nes)
 void Nes::Reset()
 {
 	counter_ = 0;
-	cpu_->Reset();
-	ppu_->Reset();
+	bus_->Reset();
 }
 
 std::vector<InstructionInfo> Nes::Disassemble(const uint16_t start_address, const uint16_t end_address)

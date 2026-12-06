@@ -15,6 +15,8 @@ public:
 	void Write(uint16_t address, uint8_t data) override;
 	uint8_t Read(uint16_t address) override;
 
+	void Reset() override;
+
 	auto DmaTransfer() const -> bool { return dma_transfer_; }
 	auto DmaTransfer(bool value) -> void { dma_transfer_ = value; }
 	

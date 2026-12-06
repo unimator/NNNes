@@ -12,6 +12,7 @@ class Apu;
 class Ram;
 class Controllers;
 class Dma;
+class Dummy;
 
 class Nes
 {
@@ -23,6 +24,7 @@ private:
 	Bus* bus_;
 	Controllers* controllers_;
 	Dma* dma_;
+	Dummy* dummy_;
 	INes* i_nes_ = nullptr;
 
 	uint64_t counter_ = 0x0;
