@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+   
+  <head>
+    <meta charset="UTF-8">
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'"
+    >
+    <meta
+      http-equiv="X-Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'"
+    >
+    <link href="/index.css" rel="stylesheet">
+    <title>NNNES</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script defer type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

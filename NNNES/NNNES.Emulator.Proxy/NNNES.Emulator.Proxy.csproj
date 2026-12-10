@@ -11,8 +11,4 @@
     <Compile Remove="Class1.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\NNNES.Emulator.Core\NNNES.Emulator.Core.vcxproj" />
-  </ItemGroup>
-
 </Project>

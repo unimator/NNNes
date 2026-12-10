@@ -14,20 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NNNES.Emulator.Core\NNNES.Emulator.Core.vcxproj">
-    </ProjectReference>
     <ProjectReference Include="..\NNNES.Emulator.Proxy\NNNES.Emulator.Proxy.csproj" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <CoreNativePlatform Condition="'$(Platform)' == 'x86'">Win32</CoreNativePlatform>
-    <CoreNativePlatform Condition="'$(Platform)' != 'x86'">x64</CoreNativePlatform>
-    <CoreNativeOutputDir>$(MSBuildThisFileDirectory)..\$(CoreNativePlatform)\$(Configuration)\</CoreNativeOutputDir>
-    <BaseOutputPath>$(SolutionDir)$(Platform)\</BaseOutputPath>
-  </PropertyGroup>
-
-  <Target Name="CopyEmulatorCoreNativeDll" AfterTargets="Build">
-    <Copy SourceFiles="$(CoreNativeOutputDir)NNNES.Emulator.Core.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
-  </Target>
 
 </Project>

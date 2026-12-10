@@ -1,6 +1,7 @@
 ﻿using NNNES.Emulator.Proxy;
 using OpenTK.Graphics.OpenGL;
 using System.ComponentModel;
+using System.Diagnostics;
 
 namespace NNNES.Emulator.Forms
 {
@@ -126,6 +127,15 @@ namespace NNNES.Emulator.Forms
         private void bwEmulator_DoWork(object sender, DoWorkEventArgs e)
         {
             var bg = (BackgroundWorker)sender;
+
+            double updatesPerSecond = 5.369318 * 1000000.0;
+            double deltaTime = 1.0 / updatesPerSecond;
+            
+            var stopwatch = Stopwatch.StartNew();
+
+            double previousTime = stopwatch.Elapsed.TotalSeconds;
+            double accumulator = 0.0;
+
             while (true)
             {
                 if (bg.CancellationPending)
@@ -134,16 +144,30 @@ namespace NNNES.Emulator.Forms
                     return;
                 }
 
-                lock (_nes)
+                double currentTime = stopwatch.Elapsed.TotalSeconds;
+                double frameTime = currentTime - previousTime;
+
+                previousTime = currentTime;
+
+                frameTime = Math.Min(frameTime, 0.25);
+
+                accumulator += frameTime;
+
+                lock(_nes)
                 {
-                    lock (_controllerState)
+                    lock(_controllerState)
                     {
-                        _nes.SetControllerState(0, _controllerState[0]);
-                    }
-                    _nes.Clock();
-                    if (_nes.IsFrameReady())
-                    {
-                        glNesWindow.Invalidate();
+                        while (accumulator >= deltaTime)
+                        {
+
+                            _nes.SetControllerState(0, _controllerState[0]);
+                            _nes.Clock();
+                            if (_nes.IsFrameReady())
+                            {
+                                glNesWindow.Invalidate();
+                            }
+                            accumulator -= deltaTime;
+                        }
                     }
                 }
             }
@@ -253,10 +277,10 @@ namespace NNNES.Emulator.Forms
 
         private static byte GetControllerButton(Keys key) => key switch
         {
-            Keys.Z => 0x01,
-            Keys.X => 0x02,
-            Keys.A => 0x04,
-            Keys.S => 0x08,
+            Keys.X => 0x01,
+            Keys.Z => 0x02,
+            Keys.S => 0x04,
+            Keys.A => 0x08,
             Keys.Up => 0x10,
             Keys.Down => 0x20,
             Keys.Left => 0x40,

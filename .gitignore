@@ -26,6 +26,7 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
+NNNES/NNNES.Emulator.Core/build/
 [Bb]in/
 [Oo]bj/
 [Ll]og/
@@ -274,6 +275,11 @@ FakesAssemblies/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
+
+# ClientApp build output
+/ClientApp/dist/
+/ClientApp/dist-renderer/
+/ClientApp/dist-electron/
 
 # Visual Studio 6 build log
 *.plg
