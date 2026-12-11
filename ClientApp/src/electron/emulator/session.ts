@@ -1,16 +1,15 @@
 import { dialog, ipcMain } from "electron";
-import { readFileSync } from "fs";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import cartridgeApi from "../emulator-api/cartridge-api.ts";
 
 export interface Session {
     id: string,
+    name: string,
 }
 
 export interface CreateSessionOptions {
     name: string,
-    romPath?: string,
+    romBytes: Uint8Array,
     destinationPath: string,
 }
 
@@ -26,14 +25,33 @@ const sanitizeFileName = (value: string) => {
     return safeName || 'Session';
 };
 
-interface SessionInternal {
-    path: string,
-    cartridgeData?: Uint8Array,
-    dispose: () => void,
-    session: Session
-}
+const parseSessionFile = (data: Buffer): { name: string, romBytes: Buffer } => {
+    const headerSize = 12;
+    if (data.byteLength < headerSize || data.toString('ascii', 0, 4) !== 'NNN1') {
+        throw new Error('Invalid session file header.');
+    }
 
-let sessionInternal: SessionInternal | null = null;
+    const metadataLength = data.readUInt32LE(4);
+    const romLength = data.readUInt32LE(8);
+    const expectedSize = headerSize + metadataLength + romLength;
+    if (expectedSize !== data.byteLength) {
+        throw new Error('Session file is truncated or contains unexpected data.');
+    }
+
+    let metadata: unknown;
+    try {
+        metadata = JSON.parse(data.toString('utf8', headerSize, headerSize + metadataLength));
+    } catch {
+        throw new Error('Session file metadata is invalid JSON.');
+    }
+
+    if (!metadata || typeof metadata !== 'object' || !('name' in metadata) || typeof metadata.name !== 'string' || metadata.name.length === 0) {
+        throw new Error('Session file does not contain a valid session name.');
+    }
+
+    const romStart = headerSize + metadataLength;
+    return { name: metadata.name, romBytes: data.subarray(romStart, romStart + romLength) };
+};
 
 export default function registerSessionHandlers() {
     ipcMain.handle('emulator:pick-rom', async () => {
@@ -54,41 +72,42 @@ export default function registerSessionHandlers() {
         return result.canceled ? null : result.filePaths[0] ?? null;
     });
 
+    ipcMain.handle('emulator:load-session', async (event) => {
+        const result = await dialog.showOpenDialog({
+            title: 'Load Session',
+            properties: ['openFile'],
+            filters: [{ name: 'NNNES Session', extensions: ['nnn'] }],
+        });
+
+        if (result.canceled || result.filePaths.length === 0) return null;
+
+        const filePath = result.filePaths[0];
+        const data = await readFile(filePath);
+        const parsed = parseSessionFile(data);
+        const session: Session = { id: filePath, name: parsed.name };
+        event.sender.send('session:changed', session);
+        return session;
+    });
+
     ipcMain.handle('emulator:create-session', async (event, options: CreateSessionOptions) => {
-        const { name, destinationPath } = options;
-        if (!name.trim() || !destinationPath) {
-            throw new Error('Session name and destination are required.');
+        const { name, destinationPath, romBytes } = options;
+        if (!name.trim() || !destinationPath || !(romBytes instanceof Uint8Array) || romBytes.byteLength === 0) {
+            throw new Error('Session name, ROM data, and destination are required.');
         }
 
         const filePath = join(destinationPath, `${sanitizeFileName(name)}.nnn`);
-        await writeFile(filePath, new Uint8Array(), { flag: 'wx' });
+        const metadata = Buffer.from(JSON.stringify({ name: name.trim() }), 'utf8');
+        const rom = Buffer.from(romBytes);
+        const header = Buffer.alloc(12);
+        header.write('NNN1', 0, 'ascii');
+        header.writeUInt32LE(metadata.byteLength, 4);
+        header.writeUInt32LE(rom.byteLength, 8);
+        const sessionFile = Buffer.concat([header, metadata, rom]);
 
-        if (!options.romPath) return { id: filePath };
+        await writeFile(filePath, sessionFile, { flag: 'wx' });
 
-        if (sessionInternal !== null) {
-            sessionInternal.dispose();
-            sessionInternal = null;
-        }
-
-        const romPath = options.romPath;
-        const romBytes = readFileSync(romPath);
-        const cartridge = cartridgeApi.LoadINes(romBytes, romBytes.byteLength);
-
-        if (cartridge === 0n) {
-            throw new Error('Could not load the selected ROM.');
-        }
-
-        sessionInternal = {
-            path: romPath,
-            cartridgeData: romBytes,
-            dispose: () => cartridgeApi.DestroyINes(cartridge),
-            session: {
-                id: filePath
-            }
-        };
-
-        event.sender.send('session:changed', sessionInternal.session)
-
-        return sessionInternal.session;
+        const session: Session = { id: filePath, name: name.trim() };
+        event.sender.send('session:changed', session);
+        return session;
     });
 }

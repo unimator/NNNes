@@ -17,12 +17,13 @@ export const CreateSessionForm = ({ onCancel, onCreated }: CreateSessionFormProp
 
     const createSession = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
-        if (!name.trim() || !destination) return
+        if (!name.trim() || !destination || !romFile) return
 
         try {
-            const session = await window.emulator.createSession({ name: name.trim(), destinationPath: destination })
+            const romBytes = new Uint8Array(await romFile.arrayBuffer())
+            const session = await window.emulator.createSession({ name: name.trim(), destinationPath: destination, romBytes })
             console.log('Session file created:', session.id)
-            onCreated(name.trim())
+            onCreated(session.name)
         } catch (error) {
             console.error('Could not create session file:', error)
         }
@@ -51,7 +52,7 @@ export const CreateSessionForm = ({ onCancel, onCreated }: CreateSessionFormProp
         </div>
         <div className="flex justify-end gap-3 pt-1">
             <button type="button" onClick={onCancel} className="cursor-pointer rounded border border-[#454550] bg-transparent px-4 py-2 text-white hover:bg-[#292932]">Cancel</button>
-            <button type="submit" disabled={!name.trim() || !destination} className="cursor-pointer rounded border-0 bg-[#4646cb] px-4 py-2 text-white enabled:hover:bg-[#5858e0] disabled:cursor-not-allowed disabled:opacity-50">Create Session</button>
+            <button type="submit" disabled={!name.trim() || !romFile || !destination} className="cursor-pointer rounded border-0 bg-[#4646cb] px-4 py-2 text-white enabled:hover:bg-[#5858e0] disabled:cursor-not-allowed disabled:opacity-50">Create Session</button>
         </div>
     </form>
 }

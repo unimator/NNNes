@@ -6,6 +6,17 @@ import { CurrentSession } from './components/CurrentSession'
 export const App = () => {
     const [showCreateSession, setShowCreateSession] = useState(false)
     const [currentSessionName, setCurrentSessionName] = useState<string | null>(null)
+    const [loadError, setLoadError] = useState<string | null>(null)
+
+    const loadSession = async () => {
+        try {
+            setLoadError(null)
+            const session = await window.emulator.loadSession()
+            if (session) setCurrentSessionName(session.name)
+        } catch (error) {
+            setLoadError(error instanceof Error ? error.message : 'Could not load session file.')
+        }
+    }
     useSessionChanged((session) => {
         if (session) {
             console.log('Session changed:', session)
@@ -23,9 +34,10 @@ export const App = () => {
                 <button onClick={() => setShowCreateSession(true)} className="cursor-pointer rounded-[4px] border-0 bg-[#4646cb] px-6 py-3 text-white hover:bg-[#5858e0]">
                     Create Session
                 </button>
-                <button className="cursor-pointer rounded-[4px] border-0 bg-[#4646cb] px-6 py-3 text-white hover:bg-[#5858e0]">
+                <button onClick={loadSession} className="cursor-pointer rounded-[4px] border-0 bg-[#4646cb] px-6 py-3 text-white hover:bg-[#5858e0]">
                     Load Session
                 </button>
+                {loadError && <p role="alert" className="absolute mt-16 text-sm text-[#ff9999]">{loadError}</p>}
             </div>}
         </main>
     </main>
