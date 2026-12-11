@@ -280,6 +280,10 @@ node_modules/
 /ClientApp/dist/
 /ClientApp/dist-renderer/
 /ClientApp/dist-electron/
+/Core/build/
+
+# Native DLLs
+/ClientApp/native/
 
 # Visual Studio 6 build log
 *.plg

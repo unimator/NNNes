@@ -1,24 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from "react";
 
-declare global {
-    interface Window {
-        emulator: {
-            load(): Promise<boolean>
-            stop(): Promise<void>
-            onFrame(callback: (frame: ArrayBuffer) => void): () => void
-        }
-    }
-}
 
-export const App = () => {
-    const canvasRef = useRef<HTMLCanvasElement>(null)
-    const [status, setStatus] = useState('Open a ROM to start emulation')
+const Screen = () => {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [warning, setWarning] = useState<string | null>(null);
 
     useEffect(() => {
         const canvas = canvasRef.current
         const gl = canvas?.getContext('webgl2', { alpha: false, antialias: false })
         if (!canvas || !gl) {
-            setStatus('WebGL 2 is unavailable')
+            setWarning('WebGL 2 is unavailable')
             return
         }
 
@@ -79,7 +70,7 @@ export const App = () => {
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.clear(gl.COLOR_BUFFER_BIT)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
-            setStatus('Running')
+            setWarning(null)
         })
 
         return () => {
@@ -88,27 +79,10 @@ export const App = () => {
             gl.deleteVertexArray(vao)
             gl.deleteProgram(program)
         }
-    }, [])
+    }, []);
 
-    const openRom = async () => {
-        try {
-            if (await window.emulator.load()) setStatus('Loading ROM…')
-        } catch (error) {
-            setStatus(error instanceof Error ? error.message : String(error))
-        }
-    }
-
-    return <main className="grid grid-rows-[52px_1fr_32px]">
-        <header className="flex items-center justify-between border-b border-[#30303a] bg-[#1b1b22] px-4">
-            <strong className="tracking-[.08em]">NNNES</strong>
-            <button
-                className="cursor-pointer rounded-[4px] border-0 bg-[#4646cb] px-[14px] py-2 text-white hover:bg-[#5858e0]"
-                onClick={openRom}
-            >
-                Open ROM
-            </button>
-        </header>
-        <section className="grid min-h-0 place-items-center p-6">
+    return (
+        <div>
             <canvas
                 className="h-auto max-h-full w-[min(100%,calc((100vh-130px)*1.0666667))] aspect-[256/240] bg-black [image-rendering:pixelated]"
                 ref={canvasRef}
@@ -116,7 +90,9 @@ export const App = () => {
                 height={720}
                 aria-label="NES screen"
             />
-        </section>
-        <footer className="border-t border-[#30303a] px-3 py-[7px] text-[#aaaab5]">{status}</footer>
-    </main>
-}
+            {warning && <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-black bg-opacity-75 text-white text-lg">{warning}</div>}
+        </div>
+    );
+};
+
+export default Screen;

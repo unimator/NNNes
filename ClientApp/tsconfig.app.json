@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src/renderer/**/*.ts", "src/renderer/**/*.tsx", "src/types/**/*.d.ts"],
 }
